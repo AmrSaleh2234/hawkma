@@ -48,6 +48,22 @@ class TrainingService
         return $trainee;
     }
 
+    /**
+     * Send an active consultant back to the training stage: he disappears
+     * from the admin consultants list and the public catalog until he is
+     * promoted again. Sessions and availability rows are kept.
+     */
+    public function sendBack(User $consultant): User
+    {
+        if (! $consultant->isConsultant() || $consultant->consultant_stage !== 'active') {
+            throw new BusinessException(ErrorCode::NotFound, __('consultants::training.not_returnable'), 404);
+        }
+
+        $consultant->forceFill(['consultant_stage' => 'training'])->save();
+
+        return $consultant;
+    }
+
     private function assertTrainee(User $user): void
     {
         if (! $user->isTrainee()) {

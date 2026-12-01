@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\DB;
 use Modules\Bookings\Enums\BookingStatus;
 use Modules\Bookings\Enums\ReportStatus;
 use Modules\Consultants\Http\Requests\Admin\StoreConsultantRequest;
+use Modules\Consultants\Http\Requests\Admin\UpdateConsultantPasswordRequest;
 use Modules\Consultants\Http\Requests\Admin\UpdateConsultantRequest;
 use Modules\Consultants\Http\Resources\ConsultantResource;
 use Modules\Consultants\Services\ConsultantService;
@@ -284,6 +285,24 @@ class ConsultantController extends ApiController
         return $this->success(
             ConsultantResource::make($consultant->fresh('roles')),
             __('core::messages.avatar_updated'),
+        );
+    }
+
+    /**
+     * CON-21 PATCH /api/v1/admin/consultants/{consultant}/password
+     *
+     * Admin sets a new login password for the consultant; existing tokens
+     * are revoked so the next login must use the new password.
+     */
+    public function updatePassword(UpdateConsultantPasswordRequest $request, User $consultant): JsonResponse
+    {
+        $this->authorize('update', $consultant);
+
+        $this->consultants->updatePassword($consultant, $request->validated('password'));
+
+        return $this->success(
+            ConsultantResource::make($consultant->fresh('roles')),
+            __('core::messages.updated'),
         );
     }
 }
