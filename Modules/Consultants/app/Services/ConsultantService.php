@@ -80,4 +80,16 @@ class ConsultantService
 
         return $consultant;
     }
+
+    /**
+     * CON-21: set a new login password. Existing tokens are revoked so the
+     * consultant's next login must use the new password.
+     */
+    public function updatePassword(User $consultant, string $password): User
+    {
+        $consultant->forceFill(['password' => $password])->save();
+        $consultant->tokens()->delete();
+
+        return $consultant;
+    }
 }

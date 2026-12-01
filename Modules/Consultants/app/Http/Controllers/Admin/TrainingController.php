@@ -83,6 +83,49 @@ class TrainingController extends ApiController
     }
 
     /**
+     * Active consultants that can be sent back to the training stage.
+     * Plain (unpaginated) list used by the "return to training" picker.
+     */
+    public function candidates(Request $request): JsonResponse
+    {
+        $query = User::query()
+            ->consultants()
+            ->where('consultant_stage', 'active')
+            ->with('media')
+            ->orderBy('name');
+
+        $search = trim((string) $request->query('search', ''));
+        if ($search !== '') {
+            $query->where(fn (Builder $q) => $q
+                ->where('name', 'like', "%{$search}%")
+                ->orWhere('email', 'like', "%{$search}%")
+                ->orWhere('specialization', 'like', "%{$search}%"));
+        }
+
+        return $this->success(
+            $query->limit(50)->get()->map(fn (User $u) => [
+                'id' => $u->id,
+                'name' => $u->name,
+                'email' => $u->email,
+                'specialization' => $u->specialization,
+                'avatar_url' => $u->avatar_url,
+                'avatar_thumb_url' => $u->avatar_thumb_url,
+            ]),
+        );
+    }
+
+    /**
+     * Move an active consultant back to the training stage.
+     */
+    public function returnToTraining(User $consultant): JsonResponse
+    {
+        $consultant = $this->service->sendBack($consultant);
+        $consultant->load(['media', 'trainingSessions.scheduler:id,name']);
+
+        return $this->success(TraineeResource::make($consultant), __('consultants::training.returned'));
+    }
+
+    /**
      * Trainee-side: a consultant sees his own scheduled sessions.
      */
     public function mine(Request $request): JsonResponse

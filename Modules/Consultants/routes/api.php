@@ -49,6 +49,9 @@ Route::prefix('v1')->group(function () {
         Route::post('consultants/{consultant}/photo', [ConsultantController::class, 'storePhoto'])
             ->middleware('permission:update-consultants,admin')
             ->name('consultants.photo.store');
+        Route::patch('consultants/{consultant}/password', [ConsultantController::class, 'updatePassword'])
+            ->middleware('permission:update-consultants,admin')
+            ->name('consultants.password.update');
 
         Route::get('consultants/{consultant}/availability', [ConsultantAvailabilityController::class, 'show'])
             ->middleware('permission:view-availability,admin')
@@ -95,6 +98,9 @@ Route::prefix('v1')->group(function () {
                 ->name('index');
             Route::get('mine', [TrainingController::class, 'mine'])
                 ->name('mine');
+            Route::get('candidates', [TrainingController::class, 'candidates'])
+                ->middleware('permission:manage-training,admin')
+                ->name('candidates');
             Route::get('{consultant}/sessions', [TrainingController::class, 'sessions'])
                 ->middleware('permission:view-training,admin')
                 ->name('sessions.index');
@@ -108,6 +114,9 @@ Route::prefix('v1')->group(function () {
             Route::post('{consultant}/promote', [TrainingController::class, 'promote'])
                 ->middleware('permission:manage-training,admin')
                 ->name('promote');
+            Route::post('{consultant}/return', [TrainingController::class, 'returnToTraining'])
+                ->middleware('permission:manage-training,admin')
+                ->name('return');
         });
 
         // Consultant self-service (only type=consultant, else 403).
